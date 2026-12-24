@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VanovaTikZSketch</title>
+  <meta name="description" content="Draw quivers, commutative diagrams, surfaces and geometric figures, and get clean TikZ code. Free, in the browser.">
+  <meta name="author" content="Yassine Ait Mohamed">
+  <link rel="canonical" href="https://yassine-aitmohamed.github.io/VanovaTikZSketch/">
+  <link rel="preload" href="fonts/Alegreya-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>VanovaTikZSketch</h1>
+  <div class="bar">
+    <button data-do="gallery" class="main">Templates</button>
+    <button data-do="undo" title="Undo (Ctrl/Cmd Z)">Undo</button>
+    <button data-do="redo" title="Redo (Ctrl/Cmd Shift Z)">Redo</button>
+    <span class="gap"></span>
+    <button data-do="new">New</button>
+    <button data-do="open">Open</button>
+    <button data-do="save">Save</button>
+    <button data-do="help">Help</button>
+  </div>
+</header>
+<main>
+  <nav id="tools" aria-label="Drawing tools"></nav>
+  <section id="stage" aria-label="Drawing">
+    <svg id="canvas" tabindex="0" aria-label="Figure">
+      <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r=".8"/><circle cx="20" cy="0" r=".8"/><circle cx="0" cy="20" r=".8"/><circle cx="20" cy="20" r=".8"/></pattern></defs>
+      <g id="world"><rect id="gridrect" fill="url(#grid)"/><g id="figure"></g><g id="overlay"></g></g>
+    </svg>
+    <p id="empty">Pick a template, or draw: a small loop makes a vertex, a stroke between two vertices makes an arrow.</p>
+    <div id="view">
+      <label><input type="checkbox" id="snap" checked> Snap to grid</label>
+      <button data-do="zoomout" aria-label="Zoom out">−</button><output id="zoom">100%</output><button data-do="zoomin" aria-label="Zoom in">+</button><button data-do="fit">Fit</button>
+    </div>
+  </section>
+  <aside>
+    <div id="props"></div>
+    <div id="codebox">
+      <div class="codehead"><h2>TikZ</h2>
+        <label><input type="radio" name="full" value="" checked> Figure</label><label><input type="radio" name="full" value="1"> Full document</label></div>
+      <textarea id="code" readonly spellcheck="false" aria-label="TikZ code"></textarea>
+      <div class="bar"><button data-do="copy" class="main">Copy code</button><button data-do="tex">.tex</button><button data-do="svg">SVG</button><button data-do="png">PNG</button></div>
+    </div>
+  </aside>
+</main>
+<p id="status" role="status"></p>
+<dialog id="gallery"><div class="dhead"><h2>Templates</h2><button data-do="closegallery">Close</button></div><div id="cards"></div></dialog>
+<dialog id="help"><div class="dhead"><h2>How to draw</h2><button data-do="closehelp">Close</button></div>
+  <dl>
+    <dt>Vertex</dt><dd>Click on the canvas.</dd>
+    <dt>Arrow, Line</dt><dd>Drag from one vertex to another. The arrow stays attached when you move the vertices. Drag from a vertex to itself for a loop.</dd>
+    <dt>Pen</dt><dd>Draw by hand. Circles, straight lines and polygons are recognised, other curves are smoothed.</dd>
+    <dt>Curve</dt><dd>Click the points one by one, then press Enter, or click the first point to close the curve.</dd>
+    <dt>Select</dt><dd>Move objects. Drag the round handle of an arrow to bend it. Double-click an object to write its label.</dd>
+    <dt>Labels</dt><dd>Type LaTeX without dollar signs, such as \mu^{-1}(0). Words are set as text. For a mixture, write the dollar signs: leaf $L$.</dd>
+    <dt>Keys</dt><dd>Delete removes. Ctrl/Cmd with Z, C, V, D, A: undo, copy, paste, duplicate, select all. Arrow keys nudge. Shift-click adds to the selection. Space and drag moves the view.</dd>
+  </dl></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script src="js/curvefit.js"></script><script src="js/smoothing.js"></script><script src="js/latex-render.js"></script>
+<script src="js/geometry.js"></script><script src="js/labels.js"></script><script src="js/render.js"></script><script src="js/export.js"></script><script src="js/templates.js"></script><script src="js/app.js"></script>
+<script>window.MathJax = { svg: { fontCache: 'none' }, options: { enableMenu: false }, startup: { typeset: false, pageReady: () => window.mathJaxReady() } };</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</body>
+</html>
