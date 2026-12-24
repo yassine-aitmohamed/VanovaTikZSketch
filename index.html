@@ -4,19 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VanovaTikZSketch</title>
-  <meta name="description" content="Draw quivers, commutative diagrams, surfaces and geometric figures, and get clean TikZ code. Free, in the browser.">
+  <meta name="description" content="Draw quivers, commutative diagrams, surfaces, posters and geometric figures, and get clean TikZ code. Free, in the browser.">
   <meta name="author" content="Yassine Ait Mohamed">
   <link rel="canonical" href="https://yassine-aitmohamed.github.io/VanovaTikZSketch/">
   <link rel="preload" href="fonts/Alegreya-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header>
   <h1>VanovaTikZSketch</h1>
   <div class="bar">
+    <button data-do="undo" class="arrow" title="Back (Ctrl/Cmd Z)" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 10l5 5M4.500 10H14a5.500 5.500 0 0 1 0 11h-3"/></svg></button>
+    <button data-do="redo" class="arrow" title="Forward (Ctrl/Cmd Shift Z)" aria-label="Forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l5 5-5 5M19.500 10H10a5.500 5.500 0 0 0 0 11h3"/></svg></button>
+    <button data-do="history" title="Earlier states of the figure">History</button>
+    <span class="gap"></span>
     <button data-do="gallery" class="main">Templates</button>
-    <button data-do="undo" title="Undo (Ctrl/Cmd Z)">Undo</button>
-    <button data-do="redo" title="Redo (Ctrl/Cmd Shift Z)">Redo</button>
+    <button data-do="shapes" class="main">Shapes and design</button>
+    <button data-do="tidy" title="Put the figure in order">Tidy</button>
     <span class="gap"></span>
     <button data-do="new">New</button>
     <button data-do="open">Open</button>
@@ -31,7 +35,7 @@
       <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r=".8"/><circle cx="20" cy="0" r=".8"/><circle cx="0" cy="20" r=".8"/><circle cx="20" cy="20" r=".8"/></pattern></defs>
       <g id="world"><rect id="gridrect" fill="url(#grid)"/><g id="figure"></g><g id="overlay"></g></g>
     </svg>
-    <p id="empty">Pick a template, or draw: a small loop makes a vertex, a stroke between two vertices makes an arrow.</p>
+    <p id="empty">Pick a template or a shape, or draw: a small loop makes a vertex, a stroke between two vertices makes an arrow.</p>
     <div id="view">
       <label><input type="checkbox" id="snap" checked> Snap to grid</label>
       <button data-do="zoomout" aria-label="Zoom out">−</button><output id="zoom">100%</output><button data-do="zoomin" aria-label="Zoom in">+</button><button data-do="fit">Fit</button>
@@ -49,6 +53,8 @@
 </main>
 <p id="status" role="status"></p>
 <dialog id="gallery"><div class="dhead"><h2>Templates</h2><button data-do="closegallery">Close</button></div><div id="cards"></div></dialog>
+<dialog id="shapes"><div class="dhead"><h2>Shapes and design</h2><button data-do="closeshapes">Close</button></div><div id="shapecards"></div></dialog>
+<dialog id="history"><div class="dhead"><h2>History</h2><button data-do="closehistory">Close</button></div><p class="hint">Click a state to go back to it. The forward arrow undoes this.</p><div id="steps" class="cards"></div></dialog>
 <dialog id="help"><div class="dhead"><h2>How to draw</h2><button data-do="closehelp">Close</button></div>
   <dl>
     <dt>Vertex</dt><dd>Click on the canvas.</dd>
@@ -56,12 +62,15 @@
     <dt>Pen</dt><dd>Draw by hand. Circles, straight lines and polygons are recognised, other curves are smoothed.</dd>
     <dt>Curve</dt><dd>Click the points one by one, then press Enter, or click the first point to close the curve.</dd>
     <dt>Select</dt><dd>Move objects. Drag the round handle of an arrow to bend it. Double-click an object to write its label.</dd>
+    <dt>Turn, scale</dt><dd>A selection has a frame. Drag a corner to scale it, with Shift to stretch it, and drag the handle above it to turn it.</dd>
+    <dt>Correct</dt><dd>Select a curve, then Smooth, Straighten, Perfect shape or Symmetric. Tidy puts the whole figure in order. The pen has its own smoothing setting.</dd>
+    <dt>Design</dt><dd>Shapes and design has shapes, frames, ornaments, tiles and layouts. Fills can be gradients or patterns, and a curve can carry a text.</dd>
     <dt>Labels</dt><dd>Type LaTeX without dollar signs, such as \mu^{-1}(0). Words are set as text. For a mixture, write the dollar signs: leaf $L$.</dd>
-    <dt>Keys</dt><dd>Delete removes. Ctrl/Cmd with Z, C, V, D, A: undo, copy, paste, duplicate, select all. Arrow keys nudge. Shift-click adds to the selection. Space and drag moves the view.</dd>
+    <dt>Keys</dt><dd>Delete removes. Ctrl/Cmd with Z, C, V, D, A: undo, copy, paste, duplicate, select all. Ctrl/Cmd G groups. Arrow keys nudge. Shift-click adds to the selection. Space and drag moves the view.</dd>
   </dl></dialog>
 <input type="file" id="file" accept=".json,application/json" hidden>
-<script src="js/curvefit.js"></script><script src="js/smoothing.js"></script><script src="js/latex-render.js"></script>
-<script src="js/geometry.js"></script><script src="js/labels.js"></script><script src="js/render.js"></script><script src="js/export.js"></script><script src="js/templates.js"></script><script src="js/app.js"></script>
+<script src="js/curvefit.js?v=3"></script><script src="js/smoothing.js?v=3"></script><script src="js/latex-render.js?v=3"></script>
+<script src="js/geometry.js?v=3"></script><script src="js/labels.js?v=3"></script><script src="js/render.js?v=3"></script><script src="js/export.js?v=3"></script><script src="js/templates.js?v=3"></script><script src="js/design.js?v=3"></script><script src="js/correct.js?v=3"></script><script src="js/app.js?v=3"></script>
 <script>window.MathJax = { svg: { fontCache: 'none' }, options: { enableMenu: false }, startup: { typeset: false, pageReady: () => window.mathJaxReady() } };</script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 </body>
