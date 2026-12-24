@@ -216,7 +216,8 @@ function segmentsSane(segments, pts) {
   const mx = 0.2 * w, my = 0.2 * h;
   const loX = x0 - mx, hiX = x1 + mx, loY = y0 - my, hiY = y1 + my;
   for (const seg of segments) {
-    for (const [px, py] of seg) {
+    for (let k = 0; k <= 16; k++) { // the curve itself: its control points may lie outside the box
+      const [px, py] = bezierPoint(k / 16, seg);
       if (!(px >= loX && px <= hiX && py >= loY && py <= hiY)) return false;
     }
   }

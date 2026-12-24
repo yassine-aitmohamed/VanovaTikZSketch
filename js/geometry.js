@@ -14,12 +14,12 @@ const anchorAngle = (name) => ANCHORS.indexOf(name) * 45;
 /* half sizes (px) of a node, outer separation included */
 function nodeExtent(n) {
   if (n.shape === 'dot') { const r = (n.size + 2) * PT; return { round: true, r, draw: n.size * PT }; }
-  const m = n.label ? measure(n.label, n.font) : { w: 0, h: 0 };
+  const m = n.label ? measure(n.label, fontKey(n)) : { w: 0, h: 0 };
   if (n.shape === 'circle') {
     const s = 2 * PT, r = Math.max(n.size * PT, Math.hypot(m.w / 2 + s, m.h / 2 + s));
     return { round: true, r: r + PT, draw: r };
   }
-  if (n.shape === 'square') {
+  if (n.shape === 'square' || n.shape === 'box') {
     const s = 3 * PT, w = Math.max(n.size * PT, m.w / 2 + s), h = Math.max(n.size * PT, m.h / 2 + s);
     return { round: false, w: w + PT, h: h + PT, dw: w, dh: h };
   }
@@ -27,6 +27,7 @@ function nodeExtent(n) {
   return { round: false, w: m.w / 2 + s, h: m.h / 2 + s };
 }
 function nodeBorder(n, a) {
+  if (n.rot) { const r = n.rot, q = nodeBorder({ ...n, rot: 0, x: 0, y: 0 }, a - r), c = Math.cos(rad(r)), s = Math.sin(rad(r)); return [n.x + q[0] * c + q[1] * s, n.y - q[0] * s + q[1] * c]; }
   const e = nodeExtent(n), d = dir(a);
   if (e.round) return [n.x + d[0] * e.r, n.y + d[1] * e.r];
   const t = Math.min(Math.abs(d[0]) > 1e-9 ? e.w / Math.abs(d[0]) : 1e9, Math.abs(d[1]) > 1e-9 ? e.h / Math.abs(d[1]) : 1e9);
@@ -140,4 +141,28 @@ function recognise(pts) {
     const t = Math.abs(((angleOf(u, p) - angleOf(p, v)) % 360 + 540) % 360 - 180); return t > 28; });
   if (corners.length >= 3 && corners.length <= 5) return { kind: 'polygon', corners };
   return { kind: 'curve', closed: true };
+}
+
+/* Box around an object, [left, top, right, bottom] */
+function boundsOf(o, byId) {
+  let pts;
+  if (o.type === 'node') { const e = nodeExtent(o); let w = e.round ? e.r : e.w, h = e.round ? e.r : e.h; if (o.rot) { const c = Math.abs(Math.cos(rad(o.rot))), s = Math.abs(Math.sin(rad(o.rot))); [w, h] = [w * c + h * s, w * s + h * c]; } return [o.x - w, o.y - h, o.x + w, o.y + h]; }
+  if (o.type === 'ellipse') { const c = Math.cos(rad(o.rot || 0)), s = Math.sin(rad(o.rot || 0)), w = Math.hypot(o.rx * c, o.ry * s), h = Math.hypot(o.rx * s, o.ry * c); return [o.x - w, o.y - h, o.x + w, o.y + h]; }
+  const segs = o.type === 'edge' ? [edgeCurve(o, byId).seg] : o.segs; pts = [];
+  for (const g of segs) for (let k = 0; k <= 12; k++) pts.push(bezierPoint(k / 12, g));
+  return [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
+}
+const union = (l) => l.length ? [Math.min(...l.map((b) => b[0])), Math.min(...l.map((b) => b[1])), Math.max(...l.map((b) => b[2])), Math.max(...l.map((b) => b[3]))] : null;
+
+/* Moves, turns and scales an object. f maps points, turn is an angle in degrees, sx and sy are scale factors. */
+function transform(o, f, { turn = 0, sx = 1, sy = 1 } = {}) {
+  const flip = sx * sy < 0;
+  if (o.type === 'edge') { for (const e of [o.a, o.b]) if (!e.node) [e.x, e.y] = f([e.x, e.y]); if (o.loop !== undefined) { const d = dir(o.loop); o.loop = Math.round(deg(Math.atan2(-d[1] * sy, d[0] * sx)) + turn); } if (flip) { o.bend = -(o.bend || 0); if (o.label && o.side !== 'on') o.side = o.side === 'right' ? 'left' : 'right'; } return; }
+  if (o.type === 'path') { o.segs = o.segs.map((s) => s.map(f)); return; }
+  [o.x, o.y] = f([o.x, o.y]);
+  if (o.type === 'ellipse') {
+    if (turn) o.rot = ((((o.rot || 0) + turn + 90) % 180) + 180) % 180 - 90;
+    const t = rad(o.rot || 0), c = Math.abs(Math.cos(t)), s = Math.abs(Math.sin(t)), ax = Math.abs(sx), ay = Math.abs(sy);
+    o.rx *= Math.hypot(ax * c, ay * s); o.ry *= Math.hypot(ax * s, ay * c); if (flip && o.rot) o.rot = -o.rot;
+  } else if (turn && o.shape === 'text') o.rot = ((((o.rot || 0) + turn + 180) % 360) + 360) % 360 - 180;
 }
